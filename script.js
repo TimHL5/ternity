@@ -134,8 +134,12 @@ mobileMenuBtn.addEventListener('click', toggleMobileMenu);
 // Mobile menu link clicks
 mobileLinks.forEach(link => {
     link.addEventListener('click', (e) => {
-        e.preventDefault();
         const target = link.getAttribute('href');
+        if (!target.startsWith('#')) {
+            closeMobileMenu();
+            return;
+        }
+        e.preventDefault();
         closeMobileMenu();
         setTimeout(() => smoothScroll(target), 300);
     });
@@ -183,25 +187,33 @@ function animateStats() {
 }
 
 // =============================================================================
-// Chart Line Drawing Animation
+// Gap Visualization Animation
 // =============================================================================
 
-const chartLines = document.querySelectorAll('.chart-line');
-let chartAnimated = false;
+function animateGap() {
+    const bars = document.querySelectorAll('.gap-bar');
 
-function animateChart() {
-    if (chartAnimated) return;
+    if (!bars.length) return;
 
-    const chart = document.querySelector('.simple-chart');
-    if (!chart || !isInViewport(chart)) return;
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                bars.forEach(bar => {
+                    const targetHeight = bar.getAttribute('data-height');
+                    const fill = bar.querySelector('.gap-bar-fill');
+                    if (fill) {
+                        fill.style.height = targetHeight + '%';
+                    }
+                    bar.classList.add('animate');
+                });
+                observer.disconnect();
+            }
+        });
+    }, { threshold: 0.3 });
 
-    chartAnimated = true;
-
-    chartLines.forEach((line, index) => {
-        setTimeout(() => {
-            line.classList.add('animate');
-        }, index * 500);
-    });
+    if (bars[0]) {
+        observer.observe(bars[0]);
+    }
 }
 
 // =============================================================================
@@ -282,49 +294,6 @@ function handleFloatingCta() {
 }
 
 // =============================================================================
-// Form Handling
-// =============================================================================
-
-const bookingForm = document.getElementById('bookingForm');
-
-function handleFormSubmit(e) {
-    e.preventDefault();
-
-    const formData = new FormData(bookingForm);
-    const data = Object.fromEntries(formData);
-
-    console.log('Form submitted:', data);
-
-    // Show loading state
-    const submitButton = bookingForm.querySelector('button[type="submit"]');
-    const originalText = submitButton.textContent;
-    submitButton.textContent = 'Sending...';
-    submitButton.disabled = true;
-
-    // Simulate form submission (replace with actual API call)
-    setTimeout(() => {
-        // Success state
-        submitButton.textContent = '✓ Message Sent!';
-        submitButton.style.backgroundColor = '#34D399';
-
-        // Reset form
-        setTimeout(() => {
-            bookingForm.reset();
-            submitButton.textContent = originalText;
-            submitButton.disabled = false;
-            submitButton.style.backgroundColor = '';
-
-            // Show thank you message or redirect
-            alert('Thank you for your interest! We\'ll be in touch soon.');
-        }, 2000);
-    }, 1500);
-}
-
-if (bookingForm) {
-    bookingForm.addEventListener('submit', handleFormSubmit);
-}
-
-// =============================================================================
 // Parallax Effect for Hero Background
 // =============================================================================
 
@@ -365,7 +334,6 @@ function handleMouseMove(e) {
 
 function handleScroll() {
     animateStats();
-    animateChart();
     animateTimeline();
     animateCredentials();
     handleFloatingCta();
@@ -430,6 +398,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Check if any sections are already in viewport
     handleScroll();
+
+    // Initialize gap animation
+    animateGap();
 
     // Add loaded class to body for CSS transitions
     setTimeout(() => {
