@@ -134,8 +134,12 @@ mobileMenuBtn.addEventListener('click', toggleMobileMenu);
 // Mobile menu link clicks
 mobileLinks.forEach(link => {
     link.addEventListener('click', (e) => {
-        e.preventDefault();
         const target = link.getAttribute('href');
+        if (!target.startsWith('#')) {
+            closeMobileMenu();
+            return;
+        }
+        e.preventDefault();
         closeMobileMenu();
         setTimeout(() => smoothScroll(target), 300);
     });
